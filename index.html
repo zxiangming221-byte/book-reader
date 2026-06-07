@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Hello Today!</title>
+<style>
+:root{
+  --bg:#f2f2f7;--surface:#fff;--surface2:#f5f5fa;--surface3:#eaeaef;
+  --text:#1d1d1f;--text2:#6e6e73;--text3:#aeaeb2;
+  --accent:#0071e3;--red:#ff3b30;--orange:#ff9500;--green:#34c759;
+  --blue:#007aff;--purple:#af52de;--pink:#ff2d55;
+  --radius:12px;--radius-lg:20px;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Display','PingFang SC','Microsoft YaHei',sans-serif;
+  --shadow:0 2px 8px rgba(0,0,0,.04);
+  --shadow-md:0 8px 24px rgba(0,0,0,.08);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:var(--font);background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+
+.app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+
+/* Header */
+.header{padding:env(safe-area-inset-top,12px) 16px 8px;flex-shrink:0;position:sticky;top:0;z-index:20;background:rgba(242,242,247,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.logo{font-size:28px;font-weight:700;letter-spacing:-.5px;color:var(--text)}
+.header-actions{display:flex;gap:8px}
+.hdr-btn{width:34px;height:34px;border-radius:50%;border:none;background:var(--surface2);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--accent);transition:all .2s}
+.hdr-btn:active{transform:scale(.9);background:var(--surface3)}
+
+/* Scrollable content */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.content::-webkit-scrollbar{display:none}
+
+/* Shelves */
+.shelf{padding:0 0 20px}
+.shelf-header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px}
+.shelf-title{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.shelf-more{font-size:14px;color:var(--accent);font-weight:500;cursor:pointer;border:none;background:none;font-family:var(--font)}
+.shelf-scroll{display:flex;gap:14px;overflow-x:auto;padding:0 16px;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.shelf-scroll::-webkit-scrollbar{display:none}
+
+/* Book card - Apple Books style */
+.book-card{flex-shrink:0;width:140px;cursor:pointer;scroll-snap-align:start;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.book-card:active{transform:scale(.96)}
+.book-card .cover{width:140px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;position:relative;box-shadow:0 4px 16px rgba(0,0,0,.1);transition:box-shadow .3s}
+.book-card:hover .cover{box-shadow:0 8px 28px rgba(0,0,0,.15)}
+.book-card .cover-bg{position:absolute;inset:0}
+.book-card .cover-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:16px 14px}
+.book-card .cover-author-top{font-size:9px;font-weight:600;color:rgba(255,255,255,.7);letter-spacing:1px;text-transform:uppercase}
+.book-card .cover-title-big{font-size:16px;font-weight:700;color:#fff;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+.book-card .cover-tag-bottom{font-size:8px;font-weight:600;color:rgba(255,255,255,.6);letter-spacing:1.5px;text-transform:uppercase}
+.book-card .card-progress{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.2)}
+.book-card .card-progress-fill{height:100%;background:#fff;transition:width .3s}
+.book-card .info{padding:10px 4px 0}
+.book-card .info-title{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.book-card .info-author{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* Continue reading */
+.continue-shelf{background:var(--surface);margin:0 16px;border-radius:var(--radius-lg);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:var(--shadow);transition:all .3s}
+.continue-shelf:active{transform:scale(.98)}
+.continue-shelf .cs-cover{width:48px;height:64px;border-radius:6px;flex-shrink:0;overflow:hidden;position:relative}
+.continue-shelf .cs-cover-bg{position:absolute;inset:0}
+.continue-shelf .cs-info{flex:1}
+.continue-shelf .cs-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:2px}
+.continue-shelf .cs-title{font-size:15px;font-weight:600}
+.continue-shelf .cs-progress{height:3px;background:var(--surface3);border-radius:2px;margin-top:8px;overflow:hidden}
+.continue-shelf .cs-progress-fill{height:100%;background:var(--accent);border-radius:2px}
+
+/* Bottom tab bar - Apple Books style */
+.tab-bar{display:flex;padding:6px 0 env(safe-area-inset-bottom,6px);background:rgba(242,242,247,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,.06);flex-shrink:0;z-index:20}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border:none;background:none;font-family:var(--font);color:var(--text3);transition:color .2s}
+.tab-item.active{color:var(--accent)}
+.tab-item .tab-icon{font-size:20px}
+.tab-item .tab-label{font-size:10px;font-weight:600}
+
+/* Search bar */
+.search-bar-wrap{padding:0 16px 12px}
+.search-bar-inner{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:10px;padding:10px 14px}
+.search-bar-inner input{flex:1;border:none;background:none;font-size:15px;font-family:var(--font);color:var(--text);outline:none}
+.search-bar-inner .search-icon{font-size:16px;color:var(--text3)}
+
+/* Detail modal */
+.modal-overlay{position:fixed;inset:0;z-index:100;opacity:0;pointer-events:none;transition:opacity .35s}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px)}
+.modal-sheet{position:absolute;bottom:0;left:0;right:0;max-height:90vh;background:var(--surface);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.15)}
+.modal-overlay.show .modal-sheet{transform:translateY(0)}
+.sheet-handle{width:36px;height:5px;background:var(--text3);border-radius:3px;opacity:.3;margin:10px auto 0}
+.sheet-header{padding:12px 20px 8px;display:flex;align-items:center;gap:12px}
+.sheet-cover{width:56px;height:76px;border-radius:6px;flex-shrink:0;overflow:hidden;position:relative}
+.sheet-cover-bg{position:absolute;inset:0}
+.sheet-info{flex:1}
+.sheet-book-title{font-size:18px;font-weight:700;line-height:1.3}
+.sheet-book-author{font-size:13px;color:var(--text2);margin-top:2px}
+.sheet-close{width:32px;height:32px;border-radius:50%;border:none;background:var(--surface2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.sheet-tabs{display:flex;padding:8px 20px;gap:0;border-bottom:1px solid rgba(0,0,0,.06)}
+.sheet-tab{padding:8px 16px;font-size:13px;font-weight:600;border:none;background:none;color:var(--text2);cursor:pointer;font-family:var(--font)}
+.sheet-tab.active{color:var(--accent)}
+.sheet-body{flex:1;overflow-y:auto;padding:20px;font-size:15px;line-height:1.8}
+.sheet-body .chapter-link{padding:14px 16px;margin-bottom:8px;background:var(--surface2);border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all .2s}
+.sheet-body .chapter-link:hover{background:var(--surface3)}
+.sheet-body .chapter-link .ch-title{font-weight:600;font-size:14px}
+.sheet-body .chapter-link .ch-arrow{color:var(--text3)}
+
+/* Reader */
+.reader-overlay{position:fixed;inset:0;z-index:110;background:#fffef9;opacity:0;pointer-events:none;transition:opacity .4s;display:flex;flex-direction:column}
+.reader-overlay.show{opacity:1;pointer-events:auto}
+.reader-top{display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top,8px) 16px 8px;background:rgba(255,254,249,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.04);flex-shrink:0}
+.reader-back{width:34px;height:34px;border-radius:50%;border:none;background:var(--surface2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.reader-title{font-size:13px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-content{flex:1;overflow-y:auto;padding:24px 20px 80px;font-family:'Noto Serif SC','STSong',serif;line-height:2;font-size:17px;max-width:600px;margin:0 auto;width:100%}
+.reader-content h2{font-size:22px;margin:20px 0 16px;text-align:center;font-weight:700;color:var(--accent)}
+.reader-content p{margin:8px 0;text-indent:2em}
+.reader-bottom{display:flex;align-items:center;gap:8px;padding:8px 16px env(safe-area-inset-bottom,8px);background:rgba(255,254,249,.9);backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,.04);flex-shrink:0}
+.chapter-btn{width:34px;height:34px;border-radius:50%;border:none;background:var(--surface2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.chapter-btn:disabled{opacity:.3}
+.chapter-info{flex:1;text-align:center;font-size:12px;color:var(--text2)}
+
+/* Toast */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:200;padding:10px 20px;border-radius:20px;background:var(--text);color:var(--bg);font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(10px)}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">Hello Today!</div>
+      <div class="header-actions">
+        <button class="hdr-btn" id="btnImport">📂</button>
+        <button class="hdr-btn" id="btnTheme">🎨</button>
+      </div>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+  <div class="tab-bar">
+    <button class="tab-item active" data-tab="home"><span class="tab-icon">📖</span><span class="tab-label">阅读</span></button>
+    <button class="tab-item" data-tab="library"><span class="tab-icon">📚</span><span class="tab-label">书库</span></button>
+    <button class="tab-item" data-tab="search"><span class="tab-icon">🔍</span><span class="tab-label">搜索</span></button>
+    <button class="tab-item" data-tab="shelf"><span class="tab-icon">⭐</span><span class="tab-label">收藏</span></button>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal"><div class="modal-bg" id="modalBg"></div>
+<div class="modal-sheet" id="modalSheet"><div class="sheet-handle"></div>
+<div class="sheet-header"><div class="sheet-cover"><div class="sheet-cover-bg" id="sheetCoverBg"></div></div>
+<div class="sheet-info"><div class="sheet-book-title" id="sheetTitle"></div><div class="sheet-book-author" id="sheetAuthor"></div></div>
+<button class="sheet-close" id="sheetClose">✕</button></div>
+<div class="sheet-tabs" id="sheetTabs"></div><div class="sheet-body" id="sheetBody"></div></div></div>
+
+<!-- Reader -->
+<div class="reader-overlay" id="readerOverlay">
+  <div class="reader-top"><button class="reader-back" id="readerBack">←</button><div class="reader-title" id="readerTitle"></div></div>
+  <div class="reader-content" id="readerContent"></div>
+  <div class="reader-bottom">
+    <button class="chapter-btn" id="chPrev">◀</button>
+    <div class="chapter-info" id="chInfo"></div>
+    <button class="chapter-btn" id="chNext">▶</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BOOKS=[{id:'econ-thinking',title:'经济学思维',author:'经济学入门必读',category:'经济学',icon:'📈',color:'#4285F4',color2:'#7C3AED',gradient:'150deg,#4285F4,#7C3AED',tag:'核心思维',intro:'经济学不是关于钱的学问，而是关于人的选择。这本书带你理解稀缺、权衡、激励这些塑造世界的底层逻辑。',summary:'从天下没有免费的午餐出发，讲解供给需求、机会成本、边际效应、博弈论、行为经济学六大模块。',authorBio:'综合曼昆《经济学原理》、薛兆丰《经济学通识》等经典著作的核心思想。',chapters:[{title:'第1章：稀缺与选择',content:'经济学研究的是一个根本问题：人的欲望无限，但资源有限。这就是稀缺。\n\n因为稀缺，我们必须做出选择。每一次选择都有代价——你选择用一小时打游戏，这一小时就不能用来学习。那个被放弃的最优替代方案，就是机会成本。\n\n理解机会成本，是经济学思维的起点。做任何决策之前，问自己：如果不做这件事，我能做的最有价值的事情是什么？这个问题的答案，就是你的真实成本。\n\n沉没成本是另一个关键概念。已经花出去的钱和时间，不应该影响未来的决策。电影不好看就应该离场，而不是因为"票都买了"忍着看完。\n\n生活中的每一个选择都在诠释稀缺。你兜里有100块钱，可以买一本书，也可以吃一顿好的，还可以存起来。你选择了买书，那顿饭和那份利息就是你付出的机会成本。这不是会计成本——会计只记你花了多少钱，经济学会问你还放弃了什么。'},{title:'第2章：供给与需求',content:'价格不是谁拍脑袋决定的，而是买方和卖方在市场中博弈出来的。\n\n需求定律：价格上升，需求量下降；价格下降，需求量上升。这几乎是人类行为中最稳定的规律。供给定律：价格上升，供给量增加；价格下降，供给量减少。\n\n两条曲线的交点，就是均衡价格。市场有自我调节的魔力：如果价格高于均衡，供给过剩，卖家会降价；如果价格低于均衡，需求过剩，买家会加价。最终价格会自然趋向均衡。\n\n现实案例：演唱会门票为什么秒光？因为官方定价低于市场均衡价格，黄牛的出现就是把价格抬回均衡。限价房、限价药——任何人为限制价格的行为，都会造成短缺或过剩。\n\n弹性是理解供给需求的关键补充。需求弹性衡量的是价格变化了多少，需求量变化了多少。大米涨价了你还是得买，但电影票涨价了你可能就不看了。'},{title:'第3章：边际思维',content:'「边际」是经济学最重要的思维方式。边际成本就是多做一点要额外付出的代价，边际收益就是多做一点能额外获得的回报。\n\n理性决策的原则很简单：做任何事，做到边际收益等于边际成本那一点就停下来。\n\n为什么水比钻石便宜？水很重要但很便宜，钻石没用却很贵。答案在于边际：水的总量巨大，最后一杯水的边际效用很低；钻石稀少，最后一克拉的边际效用很高。价格由边际效用决定，不由总效用决定。\n\n边际效用递减是另一个重要规律：吃第一个包子最香，第二个还行，第三个就腻了。每一口带来的额外满足感在递减。这解释了为什么自助餐老板不怕你吃——你吃得越多，每一口的价值越低。'},{title:'第4章：市场与政府',content:'亚当·斯密在《国富论》中提出了"看不见的手"：每个人追求自身利益，却在市场机制下促进了社会整体福利。\n\n但市场不是万能的。市场失灵的四种情况：1.外部性——你抽烟，旁边的人被迫吸二手烟。2.公共物品——路灯照亮了所有人，没法阻止不付钱的人使用。3.信息不对称——卖二手车的人比买家更清楚车的质量。4.垄断——一个企业控制了整个市场，能随意定价。\n\n政府的作用就是在市场失灵时进行干预：征税抑制负外部性，提供公共物品，披露信息保护消费者，反垄断维持竞争。但政府也会失灵——干预过度反而更糟。关键在于找到市场与政府的平衡点。'},{title:'第5章：博弈论',content:'博弈论研究的是：当我的决策会影响你的决策，而你的决策也会影响我的决策时，我们该如何选择？\n\n囚徒困境是最经典的模型：两个共犯分别被审讯。如果两人都沉默，各判1年；如果一人坦白一人沉默，坦白者释放、沉默者判10年；如果两人都坦白，各判5年。从整体最优看，两人都沉默最好；但从个人理性看，无论对方怎么选，坦白总是更优。\n\n现实中的囚徒困境：价格战、军备竞赛、内卷、环境保护。纳什均衡：给定其他人的策略，没有人愿意单方面改变自己的策略。博弈论的智慧：有时限制自己的选择反而更好——烧掉退路，敌人反而不敢进攻。'},{title:'第6章：行为经济学',content:'传统经济学假设人是理性的"经济人"。但现实中，我们经常做出"不理性"的选择。行为经济学就是研究这些系统性偏差。\n\n前景理论（卡尼曼）：人们对损失比对收益敏感得多。失去100元的痛苦大约是得到100元的快乐的两倍。这解释了为什么股民总是过早卖出盈利股票而长期持有亏损股票。\n\n锚定效应：第一印象严重影响后续判断。商品标价1000元打折到500元，你觉得很便宜；但如果一开始就标500元，你可能觉得贵。从众效应：人们倾向于跟随大多数人的选择。现状偏差：人们倾向于维持现状，不愿改变。理解这些偏差不是要你变成完美理性的人，而是让你在做重要决策时多问自己一句：我现在的判断受到什么非理性因素的影响？'}]},{id:'econ-cycle',title:'经济周期与投资',author:'宏观经济学精要',category:'经济学',icon:'📉',color:'#1a73e8',color2:'#0D47A1',gradient:'135deg,#1a73e8,#0D47A1',tag:'宏观视野',intro:'为什么经济有时繁荣有时萧条？通货膨胀是怎么发生的？央行为什么要加息降息？',summary:'覆盖GDP、CPI、失业率三大指标，讲解经济周期、货币政策和财政政策。',authorBio:'整合宏观经济学基础知识，参考美联储和中国人民银行权威来源。',chapters:[{title:'第1章：三大指标',content:'判断一个经济体的健康状况，主要看三个指标。\n\nGDP：一个国家在一年内生产的全部最终产品与服务的市场价值。GDP增长快说明经济活跃，但GDP不衡量幸福、不衡量环境代价、不衡量贫富差距。\n\nCPI：衡量一篮子消费品价格变化的指标。CPI上涨3%表示你的钱贬值了3%。温和通胀（2%-3%）对经济有利——它鼓励消费和投资。恶性通胀和通缩都是灾难。\n\n失业率：没有工作但正在找工作的人占劳动力的比例。放弃找工作的人不算失业——他们算退出劳动力市场。所以失业率下降不一定表示经济好转，可能只是很多人不找了。'},{title:'第2章：经济周期',content:'经济不会一直好，也不会一直差。它像四季一样循环。\n\n繁荣期：GDP增长快，就业率高，企业利润好，股市上涨。但此时通胀也开始抬头。过热期：通胀加速，资产泡沫出现，央行开始加息降温。衰退期：GDP连续两个月负增长即为技术性衰退。企业裁员，消费下降。复苏期：经济触底反弹，最好的投资机会往往出现在复苏初期。'},{title:'第3章：货币政策',content:'央行控制着经济的水龙头。最核心的工具是利率。降息=降低借贷成本→经济升温。加息=提高借贷成本→经济降温。\n\n另一个重要工具是存款准备金率。银行吸收存款后必须把一定比例存在央行。降低准备金率→银行能放更多贷款→市场钱变多。量化宽松（QE）：常规降息降不动时，央行直接印钱买国债向市场注入流动性。'},{title:'第4章：财政政策',content:'财政政策是政府通过税收和支出来调节经济的手段。经济衰退时：政府增加支出+减税→刺激需求→拉动经济。经济过热时：政府减少支出+加税→抑制需求。\n\n赤字与债务：政府支出超过收入就是财政赤字。累积的赤字就是国债。债务不是问题，利率才是——只要经济增长速度快于利率，债务就是可持续的。'}]},{id:'ai-intro',title:'AI入门',author:'人工智能通识',category:'AI',icon:'🤖',color:'#A855F7',color2:'#6366F1',gradient:'135deg,#A855F7,#6366F1',tag:'前沿科技',intro:'AI正在改变世界。从零开始，用最直观的方式解释AI是什么、怎么工作。',summary:'涵盖AI发展简史、机器学习、深度学习、大语言模型和AI未来。',authorBio:'整合吴恩达、李飞飞等AI教育者的核心概念，用通俗中文重新组织。',chapters:[{title:'第1章：AI是什么',content:'AI（人工智能）简单说就是让机器做那些通常需要人类智力才能完成的事情。\n\n1950年，图灵提出"机器能思考吗？"，设计了著名的图灵测试。AI经历过三次浪潮：符号主义、专家系统、深度学习。2010年代深度学习革命——算力GPU、数据互联网、算法神经网络三者齐备，AI终于爆发。\n\n2022年底ChatGPT的发布是一个分水岭。它不仅通过了图灵测试，还展现了"涌现能力"——当模型规模足够大时，突然表现出训练时未曾明确教过的能力。'},{title:'第2章：机器学习',content:'传统编程：人写规则→机器执行。但很多问题无法用规则描述（怎么识别猫的照片？）。机器学习的思路完全相反：给机器大量数据和答案→机器自己找出规律。\n\n三大学习范式：监督学习（给标注好的数据）、无监督学习（不给标注，模型自己发现模式）、强化学习（在环境中行动，根据奖励惩罚学习最优策略）。关键概念：训练集vs测试集。过拟合=把训练数据记得太死，反而失去了泛化能力。'},{title:'第3章：深度学习',content:'深度学习的基础是人工神经网络。一个神经元很简单：接收多个输入信号，加权求和后经过激活函数输出结果。但把成千上万个神经元层层堆叠起来，网络就能学到极其复杂的模式。\n\nTransformer架构（2017年提出）是当前大语言模型的基础。它的核心创新是"注意力机制"——让模型在处理每个词时，能同时关注句子中所有其他词。'},{title:'第4章：大语言模型',content:'ChatGPT、Claude、文心一言、DeepSeek的底层都是大语言模型（LLM）。LLM的工作原理：给定前面的文字，预测下一个最可能的词。当模型参数达到数百亿甚至数千亿时，量变引起质变。\n\n训练LLM分三步：预训练（海量文本）、监督微调（高质量问答对）、RLHF（人类反馈强化学习）。提示词工程：和AI有效沟通的艺术——清晰具体、给出示例、设定角色。'},{title:'第5章：AI的未来',content:'AI不会替代人类，但会用AI的人会替代不会用AI的人。\n\n对高中生意味着什么？把AI当作学习加速器；培养AI无法替代的能力：批判性思维、创造力、人际沟通；理解AI的基本原理。最值得担心的不是AI太强大，而是人类对AI的过度依赖。把AI当工具，不要当拐杖。'}]},{id:'ai-ml-core',title:'机器学习核心概念',author:'AI进阶必读',category:'AI',icon:'🧠',color:'#7c3aed',color2:'#4F46E5',gradient:'135deg,#7c3aed,#4F46E5',tag:'技术深度',intro:'深入机器学习的核心概念：模型、训练、评估、调优。',summary:'系统讲解特征工程、损失函数、梯度下降、过拟合与正则化。',authorBio:'源于斯坦福CS229、吴恩达课程及scikit-learn官方文档。',chapters:[{title:'第1章：特征与标签',content:'在机器学习中，特征（Feature）是输入，标签（Label）是我们想预测的输出。\n\n判断一个学生能否考上大学：特征——模考成绩、出勤率、作业完成率、家庭背景。标签——录取/未录取。好的特征决定了模型的上限。特征工程的三个原则：相关性、信息量、可获取性。数据泄露是新手常犯的错误：把未来信息当作特征。'},{title:'第2章：损失函数',content:'损失函数是模型的成绩单——它衡量模型预测值和真实值之间的差距。均方误差（MSE）：用于回归问题，差距被平方放大。交叉熵损失：用于分类问题。训练模型的过程，本质上就是不断地降低损失函数的值——就像投篮，每次调整角度和力道。'},{title:'第3章：梯度下降',content:'想象你蒙着眼睛站在山上，每一步探测坡度，顺着最陡的下坡方向迈一小步。这就是梯度下降。学习率决定了每一步迈多大：太小走得太慢，太大可能跨过最低点。随机梯度下降（SGD）：每次随机用一小部分数据计算梯度，计算快、不易陷入局部最优。'},{title:'第4章：过拟合',content:'过拟合：模型在训练数据上表现完美，但在新数据上一塌糊涂。好比一个学生把所有练习题背下来，换一道从未见过的题就完全不会。\n\n正则化是防止过拟合的技术：L1/L2正则化、Dropout（随机关闭神经元）、早停（在验证集不再提升时停止）、数据增强。核心原则——奥卡姆剃刀：简单的模型优于复杂的模型。'},{title:'第5章：评估与验证',content:'怎么知道一个模型好不好？不能只看准确率。混淆矩阵：真阳性、真阴性、假阳性（误报）、假阴性（漏报）。不同场景关注不同指标：癌症筛查宁可误报不能漏报，垃圾邮件过滤宁可漏几封不能误判重要邮件。交叉验证：把数据分成K份轮流测试，能更真实评估模型表现。'}]},{id:'psych-thinking',title:'心理学思维',author:'理解人心的科学',category:'心理学',icon:'🧠',color:'#EC4899',color2:'#BE185D',gradient:'150deg,#EC4899,#BE185D',tag:'自我认知',intro:'用科学方法理解人的思维、情绪和行为。',summary:'涵盖认知偏差、社会影响、成长型思维、心流、情绪管理。',authorBio:'整合卡尼曼、塞利格曼、契克森米哈伊等心理学大师成果。',chapters:[{title:'第1章：系统1与系统2',content:'卡尼曼把人的思维分为两个系统。系统1（快思考）：自动、快速、不费力，处理了生活中95%以上的决策。系统2（慢思考）：需要主动调用，消耗能量，处理复杂逻辑。系统2可靠但懒惰——总是试图偷懒，把问题交给系统1。当你做一个重要决策时，强迫自己启动系统2。最简单的办法：把决策推迟24小时。'},{title:'第2章：认知偏差',content:'认知偏差是系统1出错的情况。确认偏误：人倾向于寻找支持自己已有观点的信息。可得性启发：越好回忆的事越觉得常见。幸存者偏差：只看到成功者，看不到失败者。邓宁-克鲁格效应：能力越低的人越容易高估自己。打破偏差的方法：主动寻找反对你观点的最强论据。'},{title:'第3章：社会影响',content:'阿希从众实验：75%的人至少有一次跟随群体的错误答案走。旁观者效应：围观的人越多，每个人出手的概率越低。社会促进效应：有观众时擅长的任务表现更好，不擅长的更差。所以：学习新东西找个安静的地方，展示能力找个有观众的地方。'},{title:'第4章：成长型思维',content:'德韦克发现人们对能力有两种看法。固定型思维：认为能力是天生的——"我就是数学不好"。成长型思维：认为能力可以通过努力提升——"我暂时还不好，但我可以学好"。培养方法：把"我不行"改成"我暂时还不行"，把失败重新定义为学习的一部分，享受过程而非执着结果。'},{title:'第5章：心流',content:'契克森米哈伊发现心流状态：完全沉浸在一项活动中，忘记时间忘记自我。心流的八个特征：明确的目标、即时反馈、挑战与技能的平衡、行动与意识合一、全神贯注。游戏让人上瘾就是因为精心设计了心流条件。你也可以用同样的思路设计你的学习。'},{title:'第6章：情绪管理',content:'情绪ABC模型：A事件→B信念→C结果。关键在于B——不是事件本身，而是你对事件的解释导致了情绪。情绪调节三步法：命名（"我现在感受到的是焦虑"）、接纳（"感到焦虑是正常的"）、重构（"焦虑说明我在乎这件事"）。最有害的不是负面情绪本身，而是对负面情绪的恐惧。'}]},{id:'psych-influence',title:'影响力',author:'心理学经典应用',category:'心理学',icon:'🎯',color:'#db2777',color2:'#9D174D',gradient:'135deg,#db2777,#9D174D',tag:'社交智慧',intro:'揭示人类被说服的六大心理原理。',summary:'基于西奥迪尼《影响力》，拆解互惠、承诺一致、社会认同、喜好、权威、稀缺。',authorBio:'罗伯特·西奥迪尼，亚利桑那州立大学心理学教授，影响力之父。',chapters:[{title:'第1章：互惠',content:'别人给了我们什么，我们应当回报。经典实验：一罐可乐撬动了数倍的购买行为。应对方法：区分真诚的礼物和操纵性的礼物。'},{title:'第2章：承诺一致',content:'一旦做出承诺，后续行为就会不自觉保持一致。登门槛技巧：先提一个小到不可能拒绝的请求，再提真正的大请求。防御：当意识到被操纵时，直接说我需要重新考虑。'},{title:'第3章：社会认同',content:'人在不确定时观察别人的行为来决定自己怎么做。餐厅排队、APP下载量、募捐箱里的钱都在利用这个原理。防御：问自己这些"大家"是真实的吗？'},{title:'第4章：喜好',content:'让人喜欢你的五个因素：外表吸引力、相似性、赞美、熟悉感、关联。防御：把人和产品分开，问自己如果在商场看到这个产品还会买吗？'},{title:'第5章：权威',content:'权威可以被伪造和滥用。头衔、衣着、身份标志是权威的三个符号。防御：问这个人真的是这个领域的专家吗？这个专家对我说的是真话吗？'},{title:'第6章：稀缺',content:'越难得到的东西越想要。限量、最后三天、仅剩两间都在利用稀缺。防御：稀缺带来的冲动是生理性的，不要在这种状态下做决定。'}]},{id:'sales-master',title:'销售思维',author:'核心能力',category:'销售',icon:'💼',color:'#F59E0B',color2:'#B45309',gradient:'135deg,#F59E0B,#B45309',tag:'核心技能',intro:'销售不只是卖东西——求职、恋爱、融资都是销售。',summary:'覆盖信任建立、需求挖掘、价值呈现、异议处理、成交复购五大环节。',authorBio:'综合SPIN销售法、挑战式销售、桑德勒销售系统等主流方法论。',chapters:[{title:'第1章：信任',content:'成交之前先成交信任。信任的三个维度：能力信任、品格信任、可靠性。建立信任最快的方法：真诚地帮助对方不求回报。'},{title:'第2章：需求挖掘',content:'SPIN提问法：状况问题、难点问题、暗示问题、需求回报问题。让客户自己意识到需要改变，而不是你告诉他。倾听比说话重要得多。'},{title:'第3章：价值呈现',content:'人们不买产品，买的是产品带来的改变。FAB法则：Feature→Advantage→Benefit。不是卖电池容量，而是卖"再也不用带充电宝的自由"。'},{title:'第4章：异议处理',content:'拒绝不是终点而是信号。太贵了=我没有感知到足够的价值。我不需要=我没有看到问题。黄金法则：先认同再引导。'},{title:'第5章：成交与复购',content:'成交不是结束而是关系的开始。老客户终身价值远高于新客户。超预期交付：答应3天完成2天交付，附带额外分析。'}]},{id:'fq-rich-poor',title:'穷爸爸富爸爸精读',author:'财务思维启蒙',category:'财商',icon:'💰',color:'#10B981',color2:'#047857',gradient:'135deg,#10B981,#047857',tag:'财富观念',intro:'富人买入资产，穷人和中产阶级买入负债。',summary:'围绕资产vs负债，讲解现金流四象限、被动收入和财务自由。',authorBio:'罗伯特·清崎，日裔美国人，企业家、投资人。',chapters:[{title:'第1章：资产与负债',content:'富人越来越富因为钱在为他们工作。资产：往你口袋放钱的东西。负债：从你口袋掏钱的东西。你住的房子不是资产是负债——每个月掏走物业费维修费。第一步行动：列出过去三个月的支出，标记每项是往口袋放钱还是掏钱。'},{title:'第2章：现金流四象限',content:'E（雇员）S（自由职业）B（企业主）I（投资者）。即使你在E象限，也可以同时在I象限建立资产。每月拿10%工资买入资产。关键不是你现在在哪，而是你正在往哪移动。'},{title:'第3章：财商',content:'财商是四个能力的综合：会计能力、投资能力、市场理解、法律知识。学校教如何为钱工作，财商教如何让钱为你工作。两者不冲突，你需要两者兼备。'},{title:'第4章：复利',content:'复利是世界第八大奇迹。本金10万年化8%：40年后217万。前20年翻4倍，后20年翻10倍。对高中生的启示：你现在最大的资产不是钱，是时间。你拥有40-50年的复利窗口。'}]},{id:'fq-guide',title:'理财入门指南',author:'个人财务第一课',category:'财商',icon:'📋',color:'#059669',color2:'#0E7490',gradient:'150deg,#059669,#0E7490',tag:'实操手册',intro:'理财不是买股票，而是一种生活方式。',summary:'覆盖记账、应急基金、保险配置、投资工具入门。',authorBio:'整合个人理财经典框架和实操经验。',chapters:[{title:'第1章：记账',content:'知道你的钱去哪了。每天一杯奶茶30元一年就是11000元。50/30/20法则：50%必需品30%享受20%储蓄投资。'},{title:'第2章：应急与保险',content:'应急基金：3-6个月生活开支放货币基金。保险顺序：意外险→百万医疗→重疾险→寿险。主要经济支柱最需要保障。'},{title:'第3章：投资工具',content:'存款最安全收益最低。国债几乎零风险。货币基金（余额宝）流动性好。指数基金：巴菲特说普通人定投指数基金是最好的投资方式。股票长期收益率最高但波动最大。'},{title:'第4章：财务原则',content:'投资自己是最好的投资。尽早开始——每月500元从20岁开始vs30岁开始差距可达百万。远离消费贷。建立多元收入。金钱是工具不是目的。'}]}];
+
+const $=s=>document.querySelector(s);
+let readingProgress={};
+let state={activeTab:'home',currentBook:null,detailTab:'read',favorites:[]};
+function loadState(){try{const d=JSON.parse(localStorage.getItem('ht_state'));if(d){state.favorites=d.favorites||[];readingProgress=d.readingProgress||{}}}catch(e){}}
+function saveState(){try{localStorage.setItem('ht_state',JSON.stringify({favorites:state.favorites,readingProgress}))}catch(e){}}
+function getProgress(id){return readingProgress[id]||null}
+function setProgress(id,chIdx,chTitle,total){readingProgress[id]={chapterIdx:chIdx,chapterTitle:chTitle,total,ts:Date.now()};saveState()}
+function getBookById(id){return BOOKS.find(b=>b.id===id)}
+
+function renderHome(){
+  let html='';
+  const p=Object.entries(readingProgress).sort((a,b)=>b[1].ts-a[1].ts);
+  if(p.length){
+    const b=getBookById(p[0][0]);if(b){
+      const pct=Math.round((p[0][1].chapterIdx+1)/p[0][1].total*100);
+      html+=`<div style="padding:8px 16px 16px"><div class="continue-shelf" onclick="var b=getBookById('${b.id}');state.currentBook=b;var pr=getProgress('${b.id}');openReader(pr?pr.chapterIdx:0)">
+        <div class="cs-cover"><div class="cs-cover-bg" style="background:linear-gradient(${b.gradient||'135deg,'+b.color+','+(b.color2||b.color)}")"></div></div>
+        <div class="cs-info"><div class="cs-label">继续阅读</div><div class="cs-title">${b.title}</div><div class="cs-progress"><div class="cs-progress-fill" style="width:${pct}%"></div></div></div>
+      </div></div>`;
+    }
+  }
+  const categories=['经济学','AI','心理学','销售','财商'];
+  categories.forEach(cat=>{
+    const books=BOOKS.filter(b=>b.category===cat);
+    html+=`<div class="shelf"><div class="shelf-header"><div class="shelf-title">${cat}</div><button class="shelf-more">全部 ›</button></div><div class="shelf-scroll">`;
+    books.forEach(b=>{
+      html+=`<div class="book-card" onclick="var bk=getBookById('${b.id}');state.currentBook=bk;var pr=getProgress('${b.id}');if(bk&&bk.chapters&&bk.chapters.length){openReader(pr?pr.chapterIdx:0)}else{openDetail('${b.id}')}">
+        <div class="cover"><div class="cover-bg" style="background:linear-gradient(${b.gradient||'135deg,'+b.color+','+(b.color2||b.color)}")"></div>
+        <div class="cover-content"><div class="cover-author-top">${b.author||''}</div><div class="cover-title-big">${b.title}</div><div class="cover-tag-bottom">${b.tag||''}</div></div></div>
+        <div class="info"><div class="info-title">${b.title}</div><div class="info-author">${b.author||''}</div></div></div>`;
+    });
+    html+=`</div></div>`;
+  });
+  $('#content').innerHTML=html;
+}
+
+function renderLibrary(){
+  let html=`<div class="search-bar-wrap"><div class="search-bar-inner"><span class="search-icon">🔍</span><input id="libSearch" placeholder="搜索书名、作者" oninput="filterLibrary()"></div></div>`;
+  html+=`<div id="libGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px 24px">`;
+  BOOKS.forEach((b,i)=>{
+    html+=`<div class="book-card" data-title="${b.title}" data-author="${b.author}" style="width:auto" onclick="var bk=getBookById('${b.id}');state.currentBook=bk;var pr=getProgress('${b.id}');if(bk&&bk.chapters&&bk.chapters.length){openReader(pr?pr.chapterIdx:0)}else{openDetail('${b.id}')}">
+      <div class="cover" style="width:100%"><div class="cover-bg" style="background:linear-gradient(${b.gradient||'135deg,'+b.color+','+(b.color2||b.color)}")"></div>
+      <div class="cover-content"><div class="cover-author-top">${b.author||''}</div><div class="cover-title-big">${b.title}</div><div class="cover-tag-bottom">${b.tag||''}</div></div></div>
+      <div class="info"><div class="info-title">${b.title}</div><div class="info-author">${b.author||''}</div></div></div>`;
+  });
+  html+=`</div>`;
+  $('#content').innerHTML=html;
+}
+
+function filterLibrary(){
+  const q=(document.getElementById('libSearch')?.value||'').toLowerCase();
+  document.querySelectorAll('#libGrid .book-card').forEach(c=>{
+    c.style.display=(!q||(c.dataset.title||'').toLowerCase().includes(q)||(c.dataset.author||'').toLowerCase().includes(q))?'':'none';
+  });
+}
+
+function renderSearch(){
+  $('#content').innerHTML=`<div class="search-bar-wrap" style="padding-top:16px"><div class="search-bar-inner"><span class="search-icon">🔍</span><input id="mainSearch" placeholder="搜索全部书籍内容..." oninput="doSearch()"></div></div><div id="searchResults" style="padding:0 16px">${BOOKS.map(b=>`<div class="book-card search-item" data-id="${b.id}" data-text="${b.title+''+b.author+''+b.intro}" style="display:none;width:100%;margin-bottom:12px" onclick="var bk=getBookById('${b.id}');state.currentBook=bk;var pr=getProgress('${b.id}');if(bk&&bk.chapters&&bk.chapters.length){openReader(pr?pr.chapterIdx:0)}else{openDetail('${b.id}')}"><div style="display:flex;gap:12px"><div class="cover" style="width:60px;aspect-ratio:3/4;flex-shrink:0"><div class="cover-bg" style="background:linear-gradient(${b.gradient||'135deg,'+b.color+','+(b.color2||b.color)}")"></div></div><div style="flex:1"><div class="info-title">${b.title}</div><div class="info-author">${b.author||''}</div><div style="font-size:12px;color:var(--text2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${b.intro||''}</div></div></div></div>`).join('')}</div>`;
+}
+
+function doSearch(){
+  const q=(document.getElementById('mainSearch')?.value||'').toLowerCase();
+  document.querySelectorAll('.search-item').forEach(c=>{
+    c.style.display=(!q||(c.dataset.text||'').toLowerCase().includes(q))?'':'none';
+  });
+}
+
+function renderFavorites(){
+  const favs=BOOKS.filter(b=>state.favorites.includes(b.id));
+  if(!favs.length){$('#content').innerHTML='<div class="empty-state"><div class="empty-icon">⭐</div><div style="font-size:15px;font-weight:500">收藏夹为空</div><div style="font-size:13px;color:var(--text3);margin-top:4px">点击书籍封面上的 ☆ 即可收藏</div></div>';return}
+  let html=`<div style="padding:0 16px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px">`;
+  favs.forEach(b=>{
+    html+=`<div class="book-card" style="width:auto" onclick="var bk=getBookById('${b.id}');state.currentBook=bk;var pr=getProgress('${b.id}');if(bk&&bk.chapters&&bk.chapters.length){openReader(pr?pr.chapterIdx:0)}else{openDetail('${b.id}')}">
+      <div class="cover" style="width:100%"><div class="cover-bg" style="background:linear-gradient(${b.gradient||'135deg,'+b.color+','+(b.color2||b.color)}")"></div>
+      <div class="cover-content"><div class="cover-author-top">${b.author||''}</div><div class="cover-title-big">${b.title}</div><div class="cover-tag-bottom">${b.tag||''}</div></div></div>
+      <div class="info"><div class="info-title">${b.title}</div><div class="info-author">${b.author||''}</div></div></div>`;
+  });
+  html+=`</div>`;$('#content').innerHTML=html;
+}
+
+function switchTab(tab){
+  state.activeTab=tab;
+  document.querySelectorAll('.tab-item').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  if(tab==='home')renderHome();
+  else if(tab==='library')renderLibrary();
+  else if(tab==='search')renderSearch();
+  else if(tab==='shelf')renderFavorites();
+}
+
+function openDetail(bookId){
+  state.currentBook=getBookById(bookId);if(!state.currentBook)return;
+  state.detailTab='read';
+  const b=state.currentBook;
+  $('#sheetCoverBg').style.background=`linear-gradient(${b.gradient||'135deg,'+b.color+','+(b.color2||b.color)}')`;
+  $('#sheetTitle').textContent=b.title;$('#sheetAuthor').textContent=b.author||'';
+  $('#sheetTabs').innerHTML=`<button class="sheet-tab active" data-tab="read">全文</button><button class="sheet-tab" data-tab="intro">简介</button><button class="sheet-tab" data-tab="author">出处</button>`;
+  renderDetailBody('read');$('#detailModal').classList.add('show');
+}
+function renderDetailBody(tab){
+  const b=state.currentBook;if(!b)return;
+  if(tab==='read'&&b.chapters){
+    const p=getProgress(b.id);
+    $('#sheetBody').innerHTML=`<p style="color:var(--text2);margin-bottom:12px">共${b.chapters.length}章</p>`+b.chapters.map((ch,i)=>`<div class="chapter-link" onclick="openReader(${i})"><span class="ch-title">${ch.title}${p&&p.chapterIdx>=i?' ✓':''}</span><span class="ch-arrow">→</span></div>`).join('');
+  }else if(tab==='intro')$('#sheetBody').innerHTML=`<p style="text-indent:2em">${b.intro||'暂无'}</p>`;
+  else if(tab==='author')$('#sheetBody').innerHTML=`<p style="text-indent:2em">${b.authorBio||'暂无'}</p>`;
+}
+function closeDetail(){$('#detailModal').classList.remove('show')}
+
+function openReader(chIdx){
+  const b=state.currentBook;if(!b||!b.chapters||!b.chapters[chIdx])return;
+  const ch=b.chapters[chIdx];state._currentChapter=chIdx;
+  $('#readerTitle').textContent=b.title+' · '+ch.title;
+  $('#readerContent').innerHTML='<h2>'+ch.title+'</h2>'+ch.content.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l+'</p>').join('');
+  $('#readerContent').scrollTop=0;
+  $('#readerOverlay').classList.add('show');
+  setProgress(b.id,chIdx,ch.title,b.chapters.length);
+  updateChNav(b,chIdx);
+}
+function updateChNav(b,idx){
+  $('#chInfo').textContent=(idx+1)+' / '+b.chapters.length;
+  $('#chPrev').disabled=idx<=0;$('#chNext').disabled=idx>=b.chapters.length-1;
+}
+function closeReader(){
+  $('#readerOverlay').classList.remove('show');
+  if(state.activeTab==='home')renderHome();
+  else if(state.activeTab==='library')renderLibrary();
+}
+function toggleFav(bookId){
+  const idx=state.favorites.indexOf(bookId);
+  idx>=0?state.favorites.splice(idx,1):state.favorites.push(bookId);
+  saveState();showToast(idx>=0?'已取消收藏':'已加入收藏');
+}
+
+function showToast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),1500)}
+
+// Events
+document.querySelectorAll('.tab-item').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+$('#sheetClose').addEventListener('click',closeDetail);$('#modalBg').addEventListener('click',closeDetail);
+$('#sheetTabs').addEventListener('click',e=>{const t=e.target.closest('.sheet-tab');if(!t)return;document.querySelectorAll('.sheet-tab').forEach(b=>b.classList.remove('active'));t.classList.add('active');renderDetailBody(t.dataset.tab)});
+$('#readerBack').addEventListener('click',closeReader);
+$('#chPrev').addEventListener('click',()=>{if(state._currentChapter>0)openReader(state._currentChapter-1)});
+$('#chNext').addEventListener('click',()=>{const b=state.currentBook;if(b&&state._currentChapter<b.chapters.length-1)openReader(state._currentChapter+1)});
+$('#btnTheme').addEventListener('click',()=>showToast('主题切换'));
+$('#btnImport').addEventListener('click',()=>showToast('导入功能'));
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#readerOverlay').classList.contains('show'))closeReader();else if($('#detailModal').classList.contains('show'))closeDetail()}
+});
+
+loadState();switchTab('home');
+</script>
+</body>
+</html>
